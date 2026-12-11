@@ -26,7 +26,7 @@ class PerhitunganResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Analisis';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $slug = 'perhitungan';
 

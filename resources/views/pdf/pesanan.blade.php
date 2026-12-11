@@ -45,7 +45,7 @@
     </td>
 </tr></table>
 
-@if (! $invoice)<p>Dengan hormat, bersama ini kami sampaikan penawaran harga stola sebagai berikut:</p>@endif
+@if (! $invoice)<p>Dengan hormat, bersama ini kami sampaikan penawaran harga sebagai berikut:</p>@endif
 
 <table>
     <thead><tr><th style="width:4%">No</th><th>Barang</th><th class="r" style="width:10%">Jumlah</th><th class="r" style="width:18%">Harga satuan</th><th class="r" style="width:18%">Jumlah harga</th></tr></thead>

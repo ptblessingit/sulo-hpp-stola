@@ -25,14 +25,14 @@ class RingkasanStats extends StatsOverviewWidget
 
         $strategi = StrategiMargin::where('aktif', true)->where('nama', 'like', '%40%')->first() ?? StrategiMargin::where('aktif', true)->first();
         $bep = $strategi ? collect(app(LaporanService::class)->analisisBep($strategi)['rows'])->pluck('bep_unit')->filter() : collect();
-        $bepTeks = $bep->isEmpty() ? '-' : ($bep->min() === $bep->max() ? $bep->min() : $bep->min().'–'.$bep->max()).' stola';
+        $bepTeks = $bep->isEmpty() ? '-' : ($bep->min() === $bep->max() ? $bep->min() : $bep->min().'–'.$bep->max()).' unit';
 
         return [
-            Stat::make('Jenis stola aktif', $jenis->count()),
-            Stat::make('HPP rata-rata per stola', $rp($hpp->avg() ?? 0)),
+            Stat::make('Produk aktif', $jenis->count()),
+            Stat::make('HPP rata-rata per unit', $rp($hpp->avg() ?? 0)),
             Stat::make('Overhead bulanan', $rp($calc->totalOverheadBulanan()))->description('Termasuk penyusutan mesin'),
             Stat::make('Titik impas per bulan', $bepTeks)
-                ->description($strategi ? 'Per jenis stola, '.$strategi->nama : 'Belum ada strategi margin')
+                ->description($strategi ? 'Per produk, '.$strategi->nama : 'Belum ada strategi margin')
                 ->url(AnalisisBep::getUrl()),
             Stat::make('Penjualan dihitung bulan ini', $rp((clone $bulanIni)->sum('total_penjualan')))
                 ->description('Laba '.$rp((clone $bulanIni)->sum('total_laba'))),

@@ -4,7 +4,7 @@
 <body>
 <div class="head">
     <h1>{{ $pengaturan->nama_perusahaan }}</h1>
-    <div class="muted">Penawaran harga stola</div>
+    <div class="muted">Penawaran harga</div>
 </div>
 <table style="width:60%;margin-bottom:14px">
     <tr><td>Nomor</td><td>{{ $p->nomor }}</td></tr>

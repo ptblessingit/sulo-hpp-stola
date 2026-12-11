@@ -19,7 +19,7 @@ class PerhitungansTable
             ->columns([
                 TextColumn::make('nomor')->searchable(),
                 TextColumn::make('created_at')->label('Tanggal')->date('d M Y')->sortable(),
-                TextColumn::make('jenisStola.nama')->label('Jenis stola'),
+                TextColumn::make('jenisStola.nama')->label('Produk'),
                 TextColumn::make('strategiMargin.nama')->label('Strategi')->placeholder('-'),
                 TextColumn::make('jumlah')->alignEnd(),
                 TextColumn::make('hpp_per_unit')->label('HPP')->money('IDR', locale: 'id', decimalPlaces: 0)->alignEnd(),
@@ -28,7 +28,7 @@ class PerhitungansTable
                 TextColumn::make('total_laba')->label('Laba')->money('IDR', locale: 'id', decimalPlaces: 0)->alignEnd()->sortable(),
             ])
             ->filters([
-                SelectFilter::make('jenis_stola_id')->label('Jenis stola')->relationship('jenisStola', 'nama'),
+                SelectFilter::make('jenis_stola_id')->label('Produk')->relationship('jenisStola', 'nama'),
             ])
             ->recordActions([
                 ViewAction::make(),

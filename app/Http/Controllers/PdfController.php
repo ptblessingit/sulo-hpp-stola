@@ -86,9 +86,9 @@ class PdfController extends Controller
         $w->openToFile($path);
 
         $w->getCurrentSheet()->setName('Simulasi harga');
-        $head = ['Kode', 'Jenis stola', 'Biaya bahan', 'Biaya upah', 'Overhead', 'HPP'];
+        $head = ['Kode', 'Produk', 'Biaya bahan', 'Biaya upah', 'Overhead', 'HPP'];
         foreach ($d['markup'] as $m) {
-            array_push($head, "Harga markup {$m}%", "Margin {$m}%", "BEP {$m}% (stola/bln)");
+            array_push($head, "Harga markup {$m}%", "Margin {$m}%", "BEP {$m}% (unit/bln)");
         }
         $w->addRow(Row::fromValues($head));
         foreach ($d['simulasi'] as $s) {
@@ -105,14 +105,14 @@ class PdfController extends Controller
             $w->addRow(Row::fromValues(['Biaya tetap per bulan', $b['biaya_tetap']]));
             $w->addRow(Row::fromValues(['Target laba per bulan', $b['target_laba']]));
             $w->addRow(Row::fromValues([]));
-            $w->addRow(Row::fromValues(['Jenis stola', 'Harga jual', 'Biaya variabel', 'Margin kontribusi', 'Rasio kontribusi %', 'BEP (stola/bulan)', 'BEP (Rp)', 'Stola untuk target laba']));
+            $w->addRow(Row::fromValues(['Produk', 'Harga jual', 'Biaya variabel', 'Margin kontribusi', 'Rasio kontribusi %', 'BEP (unit/bulan)', 'BEP (Rp)', 'Unit untuk target laba']));
             foreach ($b['rows'] as $r) {
                 $w->addRow(Row::fromValues([$r['nama'], $r['harga'], $r['variabel'], $r['kontribusi'], $r['rasio'], $r['bep_unit'], $r['bep_rp'], $r['unit_target']]));
             }
             if ($c = $b['campuran']) {
                 $w->addRow(Row::fromValues([]));
-                $w->addRow(Row::fromValues(['BEP gabungan (stola/bulan)', $c['bep_total'], 'Perkiraan laba', $c['laba_perkiraan'], 'Margin keamanan %', $c['margin_keamanan']]));
-                $w->addRow(Row::fromValues(['Jenis stola', 'Porsi %', 'Harus terjual agar BEP', 'Untuk target laba']));
+                $w->addRow(Row::fromValues(['BEP gabungan (unit/bulan)', $c['bep_total'], 'Perkiraan laba', $c['laba_perkiraan'], 'Margin keamanan %', $c['margin_keamanan']]));
+                $w->addRow(Row::fromValues(['Produk', 'Porsi %', 'Harus terjual agar BEP', 'Untuk target laba']));
                 foreach ($c['per_jenis'] as $r) {
                     $w->addRow(Row::fromValues([$r['nama'], $r['persen'], $r['bep'], $r['target']]));
                 }
@@ -121,7 +121,7 @@ class PdfController extends Controller
 
         $w->addNewSheetAndMakeItCurrent()->setName('Rekap perhitungan');
         $w->addRow(Row::fromValues(['Periode', $d['dari']->format('d/m/Y').' - '.$d['sampai']->format('d/m/Y')]));
-        $w->addRow(Row::fromValues(['Jenis stola', 'Jumlah perhitungan', 'Jumlah stola', 'Total penjualan', 'Total laba']));
+        $w->addRow(Row::fromValues(['Produk', 'Jumlah perhitungan', 'Jumlah unit', 'Total penjualan', 'Total laba']));
         foreach ($d['rekap']['per_jenis'] as $r) {
             $w->addRow(Row::fromValues(array_values($r)));
         }

@@ -21,7 +21,7 @@ class Laporan extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Analisis';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $title = 'Laporan dan analisis';
 

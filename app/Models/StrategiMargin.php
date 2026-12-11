@@ -13,7 +13,7 @@ class StrategiMargin extends Model
     public const TIPE = [
         'markup' => 'Markup % dari HPP',
         'margin' => 'Margin % dari harga jual',
-        'nominal' => 'Nominal Rp per stola',
+        'nominal' => 'Nominal Rp per unit',
     ];
 
     protected function casts(): array

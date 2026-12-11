@@ -10,7 +10,7 @@ class HppChart extends ChartWidget
 {
     protected static ?int $sort = 2;
 
-    protected ?string $heading = 'HPP dan harga jual (markup 40%) per jenis stola';
+    protected ?string $heading = 'HPP dan harga jual (markup 40%) per produk';
 
     protected int|string|array $columnSpan = 'full';
 

@@ -6,11 +6,11 @@
 <x-filament-panels::page>
     <x-filament::section>{{ $this->form }}</x-filament::section>
 
-    <x-filament::section heading="Simulasi harga jual per markup" description="Overhead bulanan {{ $rp($overhead) }}. Harga dibulatkan ke atas ke Rp 1.000. BEP = jumlah stola per bulan agar overhead tertutup.">
+    <x-filament::section heading="Simulasi harga jual per markup" description="Overhead bulanan {{ $rp($overhead) }}. Harga dibulatkan ke atas ke Rp 1.000. BEP = jumlah unit per bulan agar overhead tertutup.">
         <div style="overflow-x:auto">
             <table style="width:100%;font-size:.875rem;border-collapse:collapse">
                 <thead><tr>
-                    <th style="{{ $th }}">Jenis stola</th><th style="{{ $th }};text-align:right">HPP</th>
+                    <th style="{{ $th }}">Produk</th><th style="{{ $th }};text-align:right">HPP</th>
                     @foreach ($markup as $m)<th style="{{ $th }};text-align:right">Markup {{ $m }}%</th>@endforeach
                 </tr></thead>
                 <tbody>
@@ -32,7 +32,7 @@
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:1.5rem">
         <x-filament::section heading="Rekap perhitungan tersimpan">
             <table style="width:100%;font-size:.875rem;border-collapse:collapse">
-                <thead><tr><th style="{{ $th }}">Jenis stola</th><th style="{{ $th }};text-align:right">Stola</th><th style="{{ $th }};text-align:right">Penjualan</th><th style="{{ $th }};text-align:right">Laba</th></tr></thead>
+                <thead><tr><th style="{{ $th }}">Produk</th><th style="{{ $th }};text-align:right">Qty</th><th style="{{ $th }};text-align:right">Penjualan</th><th style="{{ $th }};text-align:right">Laba</th></tr></thead>
                 <tbody>
                 @forelse ($rekap['per_jenis'] as $r)
                     <tr><td style="{{ $td }}">{{ $r['nama'] }}</td><td style="{{ $td }};text-align:right">{{ $r['jumlah_stola'] }}</td><td style="{{ $td }};text-align:right">{{ $rp($r['total_penjualan']) }}</td><td style="{{ $td }};text-align:right">{{ $rp($r['total_laba']) }}</td></tr>

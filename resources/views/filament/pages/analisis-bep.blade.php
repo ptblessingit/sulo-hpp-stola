@@ -1,7 +1,7 @@
 @php
     $a = $this->analisis;
     $rp = fn ($n) => $n === null ? '-' : 'Rp ' . number_format((float) $n, 0, ',', '.');
-    $n = fn ($v, $s = ' stola') => $v === null ? 'Tidak tercapai' : number_format($v, 0, ',', '.') . $s;
+    $n = fn ($v, $s = ' unit') => $v === null ? 'Tidak tercapai' : number_format($v, 0, ',', '.') . $s;
     $th = 'padding:.6rem .5rem;text-align:left;border-bottom:1px solid rgba(127,127,127,.3);white-space:nowrap;font-weight:600';
     $td = 'padding:.6rem .5rem;border-bottom:1px solid rgba(127,127,127,.15)';
     $card = 'font-size:.85rem;opacity:.75';
@@ -26,7 +26,7 @@
                 <x-filament::section>
                     <div style="{{ $card }}">Perkiraan laba per bulan</div>
                     <div style="{{ $big }};color:{{ $a['campuran']['laba_perkiraan'] >= 0 ? '#15803d' : '#b91c1c' }}">{{ $rp($a['campuran']['laba_perkiraan']) }}</div>
-                    <div style="font-size:.8rem;opacity:.7;margin-top:.25rem">Dari {{ $a['campuran']['total_porsi'] }} stola, penjualan {{ $rp($a['campuran']['penjualan_perkiraan']) }}</div>
+                    <div style="font-size:.8rem;opacity:.7;margin-top:.25rem">Dari {{ $a['campuran']['total_porsi'] }} unit, penjualan {{ $rp($a['campuran']['penjualan_perkiraan']) }}</div>
                 </x-filament::section>
                 <x-filament::section>
                     <div style="{{ $card }}">Margin keamanan</div>
@@ -36,15 +36,15 @@
             @endif
         </div>
 
-        <x-filament::section heading="BEP per jenis stola ({{ $a['strategi'] }})" description="Berapa stola harus terjual per bulan bila hanya jenis itu yang dijual.">
+        <x-filament::section heading="BEP per produk ({{ $a['strategi'] }})" description="Berapa unit harus terjual per bulan bila hanya produk itu yang dijual.">
             <div style="overflow-x:auto">
                 <table style="width:100%;font-size:.875rem;border-collapse:collapse">
                     <thead><tr>
-                        <th style="{{ $th }}">Jenis stola</th>
+                        <th style="{{ $th }}">Produk</th>
                         <th style="{{ $th }};text-align:right">Harga jual</th>
                         <th style="{{ $th }};text-align:right">Biaya variabel</th>
                         <th style="{{ $th }};text-align:right">Margin kontribusi</th>
-                        <th style="{{ $th }};text-align:right">BEP (stola)</th>
+                        <th style="{{ $th }};text-align:right">BEP (unit)</th>
                         <th style="{{ $th }};text-align:right">BEP (Rp)</th>
                         @if ($a['target_laba'] > 0)<th style="{{ $th }};text-align:right">Untuk laba {{ $rp($a['target_laba']) }}</th>@endif
                     </tr></thead>
@@ -66,11 +66,11 @@
         </x-filament::section>
 
         @if ($a['campuran'])
-            <x-filament::section heading="BEP gabungan sesuai perkiraan komposisi penjualan" description="Margin kontribusi rata-rata {{ $rp($a['campuran']['kontribusi_rata']) }} per stola.">
+            <x-filament::section heading="BEP gabungan sesuai perkiraan komposisi penjualan" description="Margin kontribusi rata-rata {{ $rp($a['campuran']['kontribusi_rata']) }} per unit.">
                 <div style="overflow-x:auto">
                     <table style="width:100%;font-size:.875rem;border-collapse:collapse">
                         <thead><tr>
-                            <th style="{{ $th }}">Jenis stola</th><th style="{{ $th }};text-align:right">Porsi</th>
+                            <th style="{{ $th }}">Produk</th><th style="{{ $th }};text-align:right">Porsi</th>
                             <th style="{{ $th }};text-align:right">Harus terjual agar BEP</th>
                             @if ($a['target_laba'] > 0)<th style="{{ $th }};text-align:right">Untuk target laba</th>@endif
                         </tr></thead>
@@ -96,11 +96,11 @@
 
         <x-filament::section heading="Cara membaca" collapsible collapsed>
             <ul style="list-style:disc;padding-left:1.25rem;font-size:.875rem;line-height:1.6">
-                <li><b>Biaya tetap</b> tetap dibayar berapa pun stola yang terjual: sewa, gaji admin, penyusutan mesin, dan sebagainya (menu Biaya overhead dan Mesin).</li>
-                <li><b>Biaya variabel</b> per stola = bahan + upah. Overhead tidak dihitung lagi di sini karena sudah termasuk biaya tetap.</li>
-                <li><b>Margin kontribusi</b> = harga jual − biaya variabel, yaitu bagian tiap stola yang menutup biaya tetap lalu menjadi laba.</li>
+                <li><b>Biaya tetap</b> tetap dibayar berapa pun produk yang terjual: sewa, gaji admin, penyusutan mesin, dan sebagainya (menu Biaya overhead dan Mesin).</li>
+                <li><b>Biaya variabel</b> per unit = bahan + upah. Overhead tidak dihitung lagi di sini karena sudah termasuk biaya tetap.</li>
+                <li><b>Margin kontribusi</b> = harga jual − biaya variabel, yaitu bagian tiap unit yang menutup biaya tetap lalu menjadi laba.</li>
                 <li><b>BEP</b> = biaya tetap ÷ margin kontribusi. Di bawah angka ini SULO rugi, di atasnya untung.</li>
-                <li>Bila penjahit digaji bulanan (bukan per stola atau per jam), pindahkan gajinya ke Biaya overhead dan kosongkan tarif upahnya.</li>
+                <li>Bila penjahit digaji bulanan (bukan per unit atau per jam), pindahkan gajinya ke Biaya overhead dan kosongkan tarif upahnya.</li>
             </ul>
         </x-filament::section>
     @else

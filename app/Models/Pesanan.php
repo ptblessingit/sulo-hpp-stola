@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\StokService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -49,6 +50,9 @@ class Pesanan extends Model
             'total_hpp' => 'decimal:2',
             'uang_muka' => 'decimal:2',
             'dibayar' => 'decimal:2',
+            'stok_dipotong' => 'boolean',
+            'upah_aktual' => 'decimal:2',
+            'biaya_lain_aktual' => 'decimal:2',
         ];
     }
 
@@ -67,6 +71,7 @@ class Pesanan extends Model
         static::updated(function (Pesanan $p) {
             if ($p->wasChanged('status')) {
                 $p->catatStatus($p->status);
+                $p->sesuaikanStok();
             }
         });
     }
@@ -89,6 +94,75 @@ class Pesanan extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function mutasiStok(): HasMany
+    {
+        return $this->hasMany(MutasiStok::class);
+    }
+
+    /** Pindah status (dari tombol), catat riwayat, dan sesuaikan stok bahan. */
+    public function ubahStatus(string $baru, ?string $catatan = null): void
+    {
+        $this->updateQuietly(['status' => $baru]);
+        $this->catatStatus($baru, $catatan);
+        $this->sesuaikanStok();
+    }
+
+    /** Bahan terpakai saat produksi dimulai (potong), dan kembali bila pesanan dibatalkan. */
+    public function sesuaikanStok(): void
+    {
+        $stok = app(StokService::class);
+        if (in_array($this->status, StokService::STATUS_PRODUKSI, true)) {
+            $stok->potongUntukPesanan($this);
+        } elseif ($this->status === 'dibatalkan') {
+            $stok->kembalikanUntukPesanan($this);
+        }
+    }
+
+    /**
+     * Perbandingan biaya dan laba: perkiraan (dari HPP saat pesanan dibuat) dan aktual.
+     * Bahan aktual = nilai bahan yang benar-benar keluar untuk pesanan ini; upah aktual diisi manual
+     * (bila kosong dianggap sama dengan perkiraan); overhead memakai alokasi yang sama.
+     */
+    public function analisisBiaya(): array
+    {
+        $this->loadMissing('items');
+        $pendapatan = max(0, (float) $this->subtotal - (float) $this->diskon);
+        $kira = ['bahan' => 0.0, 'upah' => 0.0, 'overhead' => 0.0];
+        foreach ($this->items as $i) {
+            $rinci = (float) $i->bahan_per_unit + (float) $i->upah_per_unit + (float) $i->overhead_per_unit;
+            if ($rinci <= 0) {
+                $kira['bahan'] += (float) $i->hpp_per_unit * $i->jumlah;   // item lama tanpa rincian
+            } else {
+                $kira['bahan'] += (float) $i->bahan_per_unit * $i->jumlah;
+                $kira['upah'] += (float) $i->upah_per_unit * $i->jumlah;
+                $kira['overhead'] += (float) $i->overhead_per_unit * $i->jumlah;
+            }
+        }
+        $kira['total'] = array_sum($kira);
+
+        $bahanAktual = $this->stok_dipotong || $this->mutasiStok()->exists()
+            ? -(float) $this->mutasiStok()->get()->sum(fn ($m) => $m->nilai)
+            : null;
+        $akt = [
+            'bahan' => $bahanAktual ?? $kira['bahan'],
+            'upah' => $this->upah_aktual !== null ? (float) $this->upah_aktual : $kira['upah'],
+            'lain' => (float) $this->biaya_lain_aktual,
+            'overhead' => $kira['overhead'],
+        ];
+        $akt['total'] = array_sum($akt);
+
+        return [
+            'pendapatan' => $pendapatan,
+            'perkiraan' => $kira,
+            'aktual' => $akt,
+            'laba_perkiraan' => $pendapatan - $kira['total'],
+            'laba_aktual' => $pendapatan - $akt['total'],
+            'selisih' => ($pendapatan - $akt['total']) - ($pendapatan - $kira['total']),
+            'bahan_tercatat' => $bahanAktual !== null,
+            'upah_tercatat' => $this->upah_aktual !== null,
+        ];
     }
 
     public function catatStatus(string $status, ?string $catatan = null): void

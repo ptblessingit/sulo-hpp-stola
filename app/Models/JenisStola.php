@@ -11,6 +11,17 @@ class JenisStola extends Model
 
     protected $guarded = [];
 
+    /** Tabel ini menyimpan semua produk, bukan hanya stola. */
+    public const KATEGORI = [
+        'stola' => 'Stola',
+        'jubah' => 'Jubah/toga',
+        'taplak' => 'Taplak altar/mimbar',
+        'cetakan' => 'Barang cetakan',
+        'lainnya' => 'Lainnya',
+    ];
+
+    public const SATUAN = ['pcs' => 'pcs', 'set' => 'set', 'lembar' => 'lembar', 'rim' => 'rim', 'buku' => 'buku', 'meter' => 'meter', 'box' => 'box'];
+
     protected function casts(): array
     {
         return ['aktif' => 'boolean'];

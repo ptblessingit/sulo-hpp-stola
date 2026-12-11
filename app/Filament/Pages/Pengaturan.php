@@ -46,9 +46,9 @@ class Pengaturan extends Page
             TextInput::make('masa_berlaku_penawaran_hari')->label('Masa berlaku penawaran')->integer()->minValue(1)->suffix('hari'),
             Radio::make('metode_alokasi_overhead')->label('Metode alokasi overhead')->live()->required()->options([
                 'per_unit' => 'Per unit: overhead bulanan ÷ kapasitas produksi',
-                'per_menit' => 'Per menit produksi: lebih adil bila tingkat kerumitan stola berbeda jauh',
+                'per_menit' => 'Per menit produksi: lebih adil bila tingkat kerumitan produk berbeda jauh',
             ])->columnSpanFull(),
-            TextInput::make('kapasitas_produksi_per_bulan')->label('Kapasitas produksi per bulan')->integer()->minValue(1)->suffix('stola')->required(),
+            TextInput::make('kapasitas_produksi_per_bulan')->label('Kapasitas produksi per bulan')->integer()->minValue(1)->suffix('unit')->required(),
             TextInput::make('total_menit_produksi_per_bulan')->label('Total menit kerja produksi per bulan')->integer()->minValue(1)->suffix('menit')
                 ->helperText('Contoh: 5 penjahit × 8 jam × 60 menit × 25 hari = 60.000 menit.')
                 ->visible(fn (Get $get) => $get('metode_alokasi_overhead') === 'per_menit'),

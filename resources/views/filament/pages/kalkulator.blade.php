@@ -11,12 +11,12 @@
     @if ($h)
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem">
             @foreach ([
-                ['HPP per stola', $rp($h['hpp'])],
-                ['Harga jual per stola', $rp($h['harga_jual']) . ($h['ppn_persen'] > 0 ? ' (+PPN ' . $rp($h['harga_jual_ppn']) . ')' : '')],
-                ['Laba per stola (margin ' . number_format($h['margin_persen'], 1, ',', '.') . '%)', $rp($h['laba'])],
-                ['Total penjualan (' . $h['jumlah'] . ' stola)', $rp($h['total_penjualan'])],
+                ['HPP per unit', $rp($h['hpp'])],
+                ['Harga jual per unit', $rp($h['harga_jual']) . ($h['ppn_persen'] > 0 ? ' (+PPN ' . $rp($h['harga_jual_ppn']) . ')' : '')],
+                ['Laba per unit (margin ' . number_format($h['margin_persen'], 1, ',', '.') . '%)', $rp($h['laba'])],
+                ['Total penjualan (' . $h['jumlah'] . ' unit)', $rp($h['total_penjualan'])],
                 ['Total laba pesanan', $rp($h['total_laba'])],
-                ['Titik impas per bulan', $h['bep_unit'] ? $h['bep_unit'] . ' stola' : 'Harga di bawah biaya variabel'],
+                ['Titik impas per bulan', $h['bep_unit'] ? $h['bep_unit'] . ' unit' : 'Harga di bawah biaya variabel'],
             ] as [$label, $nilai])
                 <x-filament::section>
                     <div style="font-size:.85rem;opacity:.75">{{ $label }}</div>
@@ -46,7 +46,7 @@
                             <tr>
                                 <td style="padding:.5rem">Upah: {{ $u['proses'] }}</td>
                                 <td style="padding:.5rem;opacity:.8">
-                                    @if ($u['upah_borongan'] !== null) Borongan per stola @else {{ $u['menit'] }} menit ÷ 60 × {{ $rp($u['tarif_per_jam']) }}/jam @endif
+                                    @if ($u['upah_borongan'] !== null) Borongan per unit @else {{ $u['menit'] }} menit ÷ 60 × {{ $rp($u['tarif_per_jam']) }}/jam @endif
                                 </td>
                                 <td style="padding:.5rem;text-align:right">{{ $rp($u['biaya']) }}</td>
                             </tr>
@@ -59,13 +59,13 @@
                         </tr>
                     </tbody>
                     <tfoot>
-                        <tr style="font-weight:700;border-top:2px solid rgba(127,127,127,.4)"><td style="padding:.5rem">HPP per stola</td><td></td><td style="padding:.5rem;text-align:right">{{ $rp($h['hpp']) }}</td></tr>
+                        <tr style="font-weight:700;border-top:2px solid rgba(127,127,127,.4)"><td style="padding:.5rem">HPP per unit</td><td></td><td style="padding:.5rem;text-align:right">{{ $rp($h['hpp']) }}</td></tr>
                         <tr style="font-weight:700"><td style="padding:.5rem">Harga jual ({{ $h['strategi'] }})</td><td></td><td style="padding:.5rem;text-align:right">{{ $rp($h['harga_jual']) }}</td></tr>
                     </tfoot>
                 </table>
             </div>
         </x-filament::section>
     @else
-        <x-filament::section>Pilih jenis stola dan strategi margin. Bila daftarnya kosong, isi dulu di menu Master data.</x-filament::section>
+        <x-filament::section>Pilih produk dan strategi margin. Bila daftarnya kosong, isi dulu di menu Master data.</x-filament::section>
     @endif
 </x-filament-panels::page>

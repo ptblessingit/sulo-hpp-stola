@@ -28,7 +28,7 @@ class PesanansTable
                     ->description(fn (Pesanan $record) => $record->tanggal_kirim?->isPast() && ! in_array($record->status, ['selesai', 'dikirim', 'dibatalkan'], true) ? 'Terlambat' : null),
                 TextColumn::make('status')->badge()->formatStateUsing(fn ($state) => Pesanan::STATUS[$state] ?? $state)
                     ->color(fn ($state) => Pesanan::WARNA_STATUS[$state] ?? 'gray'),
-                TextColumn::make('items_sum_jumlah')->sum('items', 'jumlah')->label('Stola')->alignEnd(),
+                TextColumn::make('items_sum_jumlah')->sum('items', 'jumlah')->label('Qty')->alignEnd(),
                 TextColumn::make('total')->money('IDR', locale: 'id', decimalPlaces: 0)->alignEnd()->sortable(),
                 TextColumn::make('status_bayar')->label('Bayar')->badge()
                     ->color(fn ($state) => ['Lunas' => 'success', 'Sebagian' => 'warning'][$state] ?? 'gray'),
@@ -44,6 +44,7 @@ class PesanansTable
                 ActionGroup::make([
                     EditAction::make(),
                     PesananActions::bayar(),
+                    PesananActions::pakaiBahan(),
                     PesananActions::penawaran(),
                     PesananActions::invoice(),
                     PesananActions::batal(),

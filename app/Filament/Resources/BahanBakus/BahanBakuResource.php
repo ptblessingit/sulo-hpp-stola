@@ -34,6 +34,23 @@ class BahanBakuResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nama';
 
+    public static function getNavigationBadge(): ?string
+    {
+        $n = BahanBaku::menipis()->count();
+
+        return $n ? (string) $n : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'danger';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Bahan dengan stok menipis';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return BahanBakuForm::configure($schema);
@@ -47,7 +64,7 @@ class BahanBakuResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            RelationManagers\MutasiStokRelationManager::class,
         ];
     }
 

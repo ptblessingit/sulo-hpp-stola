@@ -36,8 +36,12 @@ class PesananForm
             return;
         }
         $calc = app(HppCalculator::class);
-        $hpp = $calc->hitungHpp($jenis)['hpp'];
+        $rinci = $calc->hitungHpp($jenis);
+        $hpp = $rinci['hpp'];
         $set('hpp_per_unit', $hpp);
+        $set('bahan_per_unit', $rinci['biaya_bahan']);
+        $set('upah_per_unit', $rinci['biaya_upah']);
+        $set('overhead_per_unit', $rinci['biaya_overhead']);
         if ($strategi) {
             $set('harga_satuan', $calc->hargaJual($hpp, $strategi->tipe, (float) $strategi->nilai, (int) $strategi->pembulatan));
         }
@@ -81,8 +85,9 @@ class PesananForm
                 Repeater::make('items')->relationship()->hiddenLabel()->columns(12)->defaultItems(1)->live()
                     ->addActionLabel('Tambah item')
                     ->schema([
-                        Select::make('jenis_stola_id')->label('Jenis stola')
-                            ->options(fn () => JenisStola::where('aktif', true)->pluck('nama', 'id'))
+                        Select::make('jenis_stola_id')->label('Produk')
+                            ->options(fn () => JenisStola::where('aktif', true)->orderBy('kategori')->orderBy('nama')->get()
+                                ->mapWithKeys(fn ($j) => [$j->id => $j->nama.' · '.(JenisStola::KATEGORI[$j->kategori] ?? $j->kategori)])->all())->searchable()
                             ->required()->live()->afterStateUpdated(fn (Get $get, Set $set) => self::isiHarga($get, $set))
                             ->columnSpan(3),
                         Select::make('strategi_margin_id')->label('Strategi harga')
@@ -95,8 +100,11 @@ class PesananForm
                             ->columnSpan(2),
                         TextEntry::make('subtotal_tampil')->label('Subtotal')
                             ->state(fn (Get $get) => self::rp((float) $get('harga_satuan') * (int) $get('jumlah')))->columnSpan(2),
-                        TextInput::make('keterangan')->placeholder('Warna, tulisan bordir, ukuran khusus')->columnSpan(12),
+                        TextInput::make('keterangan')->placeholder('Warna, tulisan bordir, ukuran, bahan khusus')->columnSpan(12),
                         Hidden::make('hpp_per_unit')->default(0),
+                        Hidden::make('bahan_per_unit')->default(0),
+                        Hidden::make('upah_per_unit')->default(0),
+                        Hidden::make('overhead_per_unit')->default(0),
                     ]),
             ]),
 
@@ -116,6 +124,17 @@ class PesananForm
                 }),
                 Textarea::make('catatan')->rows(2)->columnSpanFull(),
             ]),
+
+            Section::make('Biaya aktual dan laba')
+                ->description('Bahan aktual dihitung dari pemakaian stok untuk pesanan ini. Isi upah yang benar-benar dibayar dan biaya lain (ongkir, jasa luar) setelah produksi.')
+                ->visibleOn('edit')->collapsible()->columns(3)->schema([
+                    TextInput::make('upah_aktual')->label('Upah aktual dibayar')->numeric()->minValue(0)->prefix('Rp')
+                        ->helperText('Kosongkan bila sama dengan perkiraan.'),
+                    TextInput::make('biaya_lain_aktual')->label('Biaya lain')->numeric()->minValue(0)->default(0)->prefix('Rp'),
+                    TextInput::make('catatan_biaya')->label('Keterangan biaya')->maxLength(255),
+                    TextEntry::make('perbandingan')->label('Perkiraan vs aktual')->columnSpanFull()->html()
+                        ->state(fn ($record) => $record ? view('filament.partials.perbandingan-biaya', ['a' => $record->analisisBiaya()])->render() : ''),
+                ]),
         ]);
     }
 }

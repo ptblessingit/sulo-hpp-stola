@@ -20,11 +20,11 @@ class JenisStolaResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSwatch;
 
-    protected static ?string $modelLabel = 'jenis stola';
+    protected static ?string $modelLabel = 'produk';
 
-    protected static ?string $pluralModelLabel = 'jenis stola';
+    protected static ?string $pluralModelLabel = 'produk';
 
-    protected static ?string $navigationLabel = 'Jenis stola';
+    protected static ?string $navigationLabel = 'Produk';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Master data';
 

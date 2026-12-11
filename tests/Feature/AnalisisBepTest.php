@@ -61,7 +61,7 @@ class AnalisisBepTest extends TestCase
         Livewire::test(AnalisisBep::class)
             ->set('data.target_laba', 1000000)
             ->set("data.porsi.{$standar->id}", 80)
-            ->assertSee('65 stola')
+            ->assertSee('65 unit')
             ->assertSee('BEP gabungan');
 
         $this->get('/admin/analisis-bep')->assertOk();

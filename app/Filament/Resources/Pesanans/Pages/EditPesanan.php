@@ -20,6 +20,7 @@ class EditPesanan extends EditRecord
             PesananActions::invoice(),
             ActionGroup::make([
                 PesananActions::bayar()->after(fn () => $this->refreshFormData(['dibayar'])),
+                PesananActions::pakaiBahan(),
                 PesananActions::batal()->after(fn () => $this->refreshFormData(['status'])),
                 DeleteAction::make(),
             ]),

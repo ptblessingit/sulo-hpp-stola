@@ -44,7 +44,7 @@ class AnalisisBep extends Page
     {
         $porsi = JenisStola::where('aktif', true)->orderBy('kode')->get()->map(
             fn (JenisStola $j) => TextInput::make("porsi.{$j->id}")->label($j->nama)->integer()->minValue(0)
-                ->suffix('stola/bulan')->placeholder('0')->live(debounce: 500)
+                ->suffix('unit/bulan')->placeholder('0')->live(debounce: 500)
         )->all();
 
         return $schema->statePath('data')->components([
@@ -52,10 +52,10 @@ class AnalisisBep extends Page
                 Select::make('strategi_margin_id')->label('Strategi harga jual')
                     ->options(fn () => StrategiMargin::where('aktif', true)->pluck('nama', 'id'))->required()->live(),
                 TextInput::make('target_laba')->label('Target laba per bulan (opsional)')->numeric()->minValue(0)
-                    ->prefix('Rp')->live(debounce: 500)->helperText('Isi untuk melihat berapa stola harus terjual agar laba ini tercapai.'),
+                    ->prefix('Rp')->live(debounce: 500)->helperText('Isi untuk melihat berapa unit harus terjual agar laba ini tercapai.'),
             ]),
             Section::make('Perkiraan penjualan per bulan (opsional)')
-                ->description('Isi perkiraan jumlah tiap jenis yang biasa terjual per bulan. Dipakai untuk menghitung BEP gabungan semua jenis stola dan perkiraan laba.')
+                ->description('Isi perkiraan jumlah tiap jenis yang biasa terjual per bulan. Dipakai untuk menghitung BEP gabungan semua produk dan perkiraan laba.')
                 ->columns(3)->collapsible()->schema($porsi),
         ]);
     }

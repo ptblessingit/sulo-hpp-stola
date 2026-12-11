@@ -27,7 +27,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->profile(isSimple: false)
-            ->brandName('SULO · Kalkulator HPP Stola')
+            ->brandName('SULO · HPP & Produksi')
             ->navigationGroups(['Pesanan', 'Analisis', 'Master data'])
             ->colors([
                 'primary' => Color::Amber,

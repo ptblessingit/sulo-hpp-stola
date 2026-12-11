@@ -46,14 +46,14 @@ class Kalkulator extends Page
             ->statePath('data')
             ->columns(3)
             ->components([
-                Select::make('jenis_stola_id')->label('Jenis stola')
+                Select::make('jenis_stola_id')->label('Produk')
                     ->options(fn () => JenisStola::where('aktif', true)->pluck('nama', 'id'))
                     ->required()->live(),
                 Select::make('strategi_margin_id')->label('Strategi margin')
                     ->options(fn () => StrategiMargin::where('aktif', true)->pluck('nama', 'id'))
                     ->required()->live(),
                 TextInput::make('jumlah')->label('Jumlah pesanan')->integer()->minValue(1)->default(1)
-                    ->suffix('stola')->required()->live(debounce: 400),
+                    ->suffix('unit')->required()->live(debounce: 400),
                 Textarea::make('catatan')->label('Catatan (mis. nama jemaat atau klasis)')->columnSpanFull()->rows(2),
             ]);
     }
