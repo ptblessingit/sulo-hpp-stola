@@ -41,6 +41,18 @@ Tes: `php artisan test`.
 
 ## Memasang di VPS (Ubuntu 22.04/24.04)
 
+**Cara cepat** (VPS bersih, record DNS A domain sudah mengarah ke IP VPS), sebagai root:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/ptblessingit/sulo-hpp-stola/main/deploy/install-vps.sh
+bash install-vps.sh hpp.domainanda.com email-admin@domainanda.com
+```
+
+Skrip memasang Nginx, PHP 8.3, MySQL, aplikasi, dan SSL, lalu menampilkan password admin sekali. Bila repositori dibuat Private, salin skrip ke VPS dengan `scp` dan ganti `REPO` di dalamnya dengan alamat yang bisa diakses server (mis. deploy key).
+
+**Cara manual:**
+
+
 1. Paket: `sudo apt install nginx mysql-server php8.3-fpm php8.3-{cli,mysql,mbstring,xml,curl,zip,gd,intl,bcmath} unzip git` lalu pasang Composer.
 2. Database:
    ```sql
