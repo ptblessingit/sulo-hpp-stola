@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pengaturan;
 use App\Models\Perhitungan;
+use App\Models\StrategiMargin;
 use App\Services\HppCalculator;
 use App\Services\LaporanService;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -27,6 +28,10 @@ class PdfController extends Controller
         $dari = Carbon::parse($request->query('dari', now()->startOfMonth()));
         $sampai = Carbon::parse($request->query('sampai', now()));
         $svc = app(LaporanService::class);
+        $strategi = StrategiMargin::find($request->query('strategi'))
+            ?? StrategiMargin::where('aktif', true)->where('nama', 'like', '%40%')->first()
+            ?? StrategiMargin::where('aktif', true)->first();
+        $porsi = array_map('intval', (array) $request->query('porsi', []));
 
         return [
             'dari' => $dari, 'sampai' => $sampai,
@@ -36,6 +41,7 @@ class PdfController extends Controller
             'overhead' => app(HppCalculator::class)->totalOverheadBulanan(),
             'pengaturan' => Pengaturan::aktif(),
             'markup' => LaporanService::MARKUP_SIMULASI,
+            'bep' => $strategi ? $svc->analisisBep($strategi, (float) $request->query('target', 0), $porsi) : null,
         ];
     }
 
@@ -64,6 +70,26 @@ class PdfController extends Controller
                 array_push($row, $s['skenario'][$m]['harga'], $s['skenario'][$m]['margin'], $s['skenario'][$m]['bep']);
             }
             $w->addRow(Row::fromValues($row));
+        }
+
+        if ($b = $d['bep']) {
+            $w->addNewSheetAndMakeItCurrent()->setName('Analisis BEP');
+            $w->addRow(Row::fromValues(['Strategi', $b['strategi']]));
+            $w->addRow(Row::fromValues(['Biaya tetap per bulan', $b['biaya_tetap']]));
+            $w->addRow(Row::fromValues(['Target laba per bulan', $b['target_laba']]));
+            $w->addRow(Row::fromValues([]));
+            $w->addRow(Row::fromValues(['Jenis stola', 'Harga jual', 'Biaya variabel', 'Margin kontribusi', 'Rasio kontribusi %', 'BEP (stola/bulan)', 'BEP (Rp)', 'Stola untuk target laba']));
+            foreach ($b['rows'] as $r) {
+                $w->addRow(Row::fromValues([$r['nama'], $r['harga'], $r['variabel'], $r['kontribusi'], $r['rasio'], $r['bep_unit'], $r['bep_rp'], $r['unit_target']]));
+            }
+            if ($c = $b['campuran']) {
+                $w->addRow(Row::fromValues([]));
+                $w->addRow(Row::fromValues(['BEP gabungan (stola/bulan)', $c['bep_total'], 'Perkiraan laba', $c['laba_perkiraan'], 'Margin keamanan %', $c['margin_keamanan']]));
+                $w->addRow(Row::fromValues(['Jenis stola', 'Porsi %', 'Harus terjual agar BEP', 'Untuk target laba']));
+                foreach ($c['per_jenis'] as $r) {
+                    $w->addRow(Row::fromValues([$r['nama'], $r['persen'], $r['bep'], $r['target']]));
+                }
+            }
         }
 
         $w->addNewSheetAndMakeItCurrent()->setName('Rekap perhitungan');

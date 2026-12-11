@@ -22,6 +22,30 @@
     </tbody>
 </table>
 
+@if ($bep)
+<h2>Analisis titik impas (BEP) per bulan · {{ $bep['strategi'] }}</h2>
+<p class="muted" style="margin:0 0 6px">Biaya tetap {{ $rp($bep['biaya_tetap']) }} per bulan. Biaya variabel = bahan + upah. BEP = biaya tetap ÷ (harga jual − biaya variabel).</p>
+<table>
+    <thead><tr><th>Jenis stola</th><th class="r">Harga jual</th><th class="r">Biaya variabel</th><th class="r">Margin kontribusi</th><th class="r">BEP (stola)</th><th class="r">BEP (Rp)</th>@if ($bep['target_laba'] > 0)<th class="r">Untuk laba {{ $rp($bep['target_laba']) }}</th>@endif</tr></thead>
+    <tbody>
+    @foreach ($bep['rows'] as $r)
+        <tr><td>{{ $r['nama'] }}</td><td class="r">{{ $rp($r['harga']) }}</td><td class="r">{{ $rp($r['variabel']) }}</td><td class="r">{{ $rp($r['kontribusi']) }}</td><td class="r"><b>{{ $r['bep_unit'] ?? '-' }}</b></td><td class="r">{{ $r['bep_rp'] !== null ? $rp($r['bep_rp']) : '-' }}</td>@if ($bep['target_laba'] > 0)<td class="r">{{ $r['unit_target'] ?? '-' }}</td>@endif</tr>
+    @endforeach
+    </tbody>
+</table>
+@if ($c = $bep['campuran'])
+<p style="margin:8px 0 4px"><b>BEP gabungan:</b> {{ $c['bep_total'] ?? '-' }} stola per bulan (≈ {{ $rp($c['bep_rp']) }}). Perkiraan penjualan {{ $c['total_porsi'] }} stola, laba {{ $rp($c['laba_perkiraan']) }}, margin keamanan {{ $c['margin_keamanan'] !== null ? number_format($c['margin_keamanan'], 1, ',', '.') . '%' : '-' }}.</p>
+<table>
+    <thead><tr><th>Jenis stola</th><th class="r">Porsi</th><th class="r">Harus terjual agar BEP</th>@if ($bep['target_laba'] > 0)<th class="r">Untuk target laba</th>@endif</tr></thead>
+    <tbody>
+    @foreach ($c['per_jenis'] as $r)
+        <tr><td>{{ $r['nama'] }}</td><td class="r">{{ number_format($r['persen'], 1, ',', '.') }}%</td><td class="r">{{ $r['bep'] ?? '-' }}</td>@if ($bep['target_laba'] > 0)<td class="r">{{ $r['target'] ?? '-' }}</td>@endif</tr>
+    @endforeach
+    </tbody>
+</table>
+@endif
+@endif
+
 <h2>Rekap perhitungan tersimpan</h2>
 <table>
     <thead><tr><th>Jenis stola</th><th class="r">Perhitungan</th><th class="r">Stola</th><th class="r">Total penjualan</th><th class="r">Total laba</th></tr></thead>
