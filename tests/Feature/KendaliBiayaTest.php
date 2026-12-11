@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\BahanBakus\Pages\ListBahanBakus;
 use App\Filament\Resources\Pesanans\Pages\ListPesanans;
+use App\Filament\Widgets\PapanProduksi;
+use App\Filament\Widgets\PenjualanBulanan;
 use App\Models\BahanBaku;
 use App\Models\JenisStola;
 use App\Models\Pelanggan;
@@ -120,5 +122,20 @@ class KendaliBiayaTest extends TestCase
         }
         $this->get('/admin/laba-aktual')->assertSee($p->nomor);
         $this->get('/admin/jenis-stola')->assertSee('Jubah Pendeta')->assertSee('Jubah/toga');
+    }
+
+    public function test_dasbor_papan_produksi_dan_kalkulator_visual(): void
+    {
+        $p = $this->pesanan(40);
+        $p->ubahStatus('bordir');
+        $this->get('/admin')->assertOk()->assertSee('css/sulo.css', false);
+        Livewire::test(PapanProduksi::class)->assertSee('Papan produksi')->assertSee($p->nomor)->assertSee('Jemaat Elim');
+        Livewire::test(PenjualanBulanan::class)->assertOk();
+        $this->get('/admin/kalkulator')->assertOk()->assertSee('Ke mana')->assertSee('Rincian HPP');
+        $w = new PenjualanBulanan;
+        $r = $w->ringkasan();
+        $this->assertCount(6, $r['unit']);
+        $this->assertEquals(40, end($r['unit']));
+        $this->assertNotNull($r['bep']);
     }
 }

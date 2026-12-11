@@ -8,7 +8,7 @@ use Filament\Widgets\ChartWidget;
 
 class HppChart extends ChartWidget
 {
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 5;
 
     protected ?string $heading = 'HPP dan harga jual (markup 40%) per produk';
 
@@ -24,8 +24,8 @@ class HppChart extends ChartWidget
 
         return [
             'datasets' => [
-                ['label' => 'HPP', 'data' => $hpp->values(), 'backgroundColor' => '#9ca3af'],
-                ['label' => 'Harga jual (markup 40%)', 'data' => $hpp->map(fn ($h) => $calc->hargaJual($h, 'markup', 40))->values(), 'backgroundColor' => '#d97706'],
+                ['label' => 'HPP', 'data' => $hpp->values(), 'backgroundColor' => '#D1D5DB'],
+                ['label' => 'Harga jual (markup 40%)', 'data' => $hpp->map(fn ($h) => $calc->hargaJual($h, 'markup', 40))->values(), 'backgroundColor' => '#7A1F2B'],
             ],
             'labels' => $jenis->pluck('nama'),
         ];

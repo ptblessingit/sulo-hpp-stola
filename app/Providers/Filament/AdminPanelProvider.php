@@ -10,6 +10,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -30,8 +31,15 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('SULO · HPP & Produksi')
             ->navigationGroups(['Pesanan', 'Analisis', 'Master data'])
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => collect([
+                    50 => '#F7EDEF', 100 => '#F3E1E3', 200 => '#E5C9D0', 300 => '#D4A3AE', 400 => '#C47A8D', 500 => '#9D3D5A',
+                    600 => '#7A1F2B', 700 => '#651925', 800 => '#4E111B', 900 => '#3D0E16', 950 => '#26080D',
+                ])->map(fn (string $hex) => Color::convertToOklch($hex))->all(),
+                'gray' => Color::Gray,
+                'success' => Color::Green,
             ])
+            ->font('Inter')
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => '<link rel="stylesheet" href="'.asset('css/sulo.css').'?v='.@filemtime(public_path('css/sulo.css')).'">')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
