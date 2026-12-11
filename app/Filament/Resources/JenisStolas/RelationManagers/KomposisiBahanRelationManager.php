@@ -40,7 +40,7 @@ class KomposisiBahanRelationManager extends RelationManager
                 TextColumn::make('persen_susut')->label('Susut')->suffix('%')->alignEnd(),
                 TextColumn::make('biaya')->label('Biaya')->alignEnd()
                     ->state(fn ($record) => round((float) $record->jumlah * (1 + (float) $record->persen_susut / 100) * (float) $record->bahanBaku->harga_per_satuan))
-                    ->money('IDR', locale: 'id'),
+                    ->money('IDR', locale: 'id', decimalPlaces: 0),
             ])
             ->headerActions([CreateAction::make()])
             ->recordActions([EditAction::make(), DeleteAction::make()]);

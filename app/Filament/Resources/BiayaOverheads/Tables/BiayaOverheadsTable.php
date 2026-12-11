@@ -18,8 +18,8 @@ class BiayaOverheadsTable
             ->columns([
                 TextColumn::make('nama')->searchable(),
                 TextColumn::make('kategori'),
-                TextColumn::make('nominal_per_bulan')->label('Per bulan')->money('IDR', locale: 'id')->alignEnd()
-                    ->summarize(Sum::make()->label('Total (belum termasuk penyusutan mesin)')->money('IDR', locale: 'id')),
+                TextColumn::make('nominal_per_bulan')->label('Per bulan')->money('IDR', locale: 'id', decimalPlaces: 0)->alignEnd()
+                    ->summarize(Sum::make()->label('Total (belum termasuk penyusutan mesin)')->money('IDR', locale: 'id', decimalPlaces: 0)),
                 IconColumn::make('aktif')->boolean(),
             ])
             ->recordActions([EditAction::make()])

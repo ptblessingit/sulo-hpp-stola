@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pengaturan;
 use App\Models\Perhitungan;
+use App\Models\Pesanan;
 use App\Models\StrategiMargin;
 use App\Services\HppCalculator;
 use App\Services\LaporanService;
@@ -21,6 +22,32 @@ class PdfController extends Controller
 
         return Pdf::loadView('pdf.penawaran', ['p' => $perhitungan, 'pengaturan' => Pengaturan::aktif()])
             ->stream("penawaran-{$perhitungan->nomor}.pdf");
+    }
+
+    public function pesananPenawaran(Pesanan $pesanan)
+    {
+        return $this->dokumenPesanan($pesanan, 'penawaran');
+    }
+
+    public function pesananInvoice(Pesanan $pesanan)
+    {
+        abort_if(in_array($pesanan->status, ['penawaran', 'dibatalkan'], true), 404, 'Invoice dibuat setelah pesanan dikonfirmasi.');
+        $pesanan->buatNomorInvoice();
+
+        return $this->dokumenPesanan($pesanan, 'invoice');
+    }
+
+    private function dokumenPesanan(Pesanan $pesanan, string $jenis)
+    {
+        $pesanan->load(['pelanggan', 'items.jenisStola']);
+        $pengaturan = Pengaturan::aktif();
+        $logo = $pengaturan->logo && \Storage::disk('public')->exists($pengaturan->logo)
+            ? 'data:image/'.pathinfo($pengaturan->logo, PATHINFO_EXTENSION).';base64,'.base64_encode(\Storage::disk('public')->get($pengaturan->logo))
+            : null;
+        $nomor = $jenis === 'invoice' ? $pesanan->nomor_invoice : $pesanan->nomor;
+
+        return Pdf::loadView('pdf.pesanan', ['p' => $pesanan, 'pengaturan' => $pengaturan, 'jenis' => $jenis, 'logo' => $logo])
+            ->stream("{$jenis}-{$nomor}.pdf");
     }
 
     private function dataLaporan(Request $request): array

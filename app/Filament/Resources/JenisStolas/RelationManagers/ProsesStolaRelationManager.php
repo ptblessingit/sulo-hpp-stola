@@ -38,7 +38,7 @@ class ProsesStolaRelationManager extends RelationManager
                 TextColumn::make('menit')->suffix(' menit')->alignEnd(),
                 TextColumn::make('upah')->label('Upah')->alignEnd()
                     ->state(fn ($record) => $record->upah_borongan !== null ? (float) $record->upah_borongan : round($record->menit / 60 * (float) $record->prosesProduksi->tarif_per_jam))
-                    ->money('IDR', locale: 'id'),
+                    ->money('IDR', locale: 'id', decimalPlaces: 0),
             ])
             ->headerActions([CreateAction::make()])
             ->recordActions([EditAction::make(), DeleteAction::make()]);

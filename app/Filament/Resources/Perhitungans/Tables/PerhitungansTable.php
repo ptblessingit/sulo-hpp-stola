@@ -22,10 +22,10 @@ class PerhitungansTable
                 TextColumn::make('jenisStola.nama')->label('Jenis stola'),
                 TextColumn::make('strategiMargin.nama')->label('Strategi')->placeholder('-'),
                 TextColumn::make('jumlah')->alignEnd(),
-                TextColumn::make('hpp_per_unit')->label('HPP')->money('IDR', locale: 'id')->alignEnd(),
-                TextColumn::make('harga_jual_per_unit')->label('Harga jual')->money('IDR', locale: 'id')->alignEnd(),
-                TextColumn::make('total_penjualan')->label('Total')->money('IDR', locale: 'id')->alignEnd()->sortable(),
-                TextColumn::make('total_laba')->label('Laba')->money('IDR', locale: 'id')->alignEnd()->sortable(),
+                TextColumn::make('hpp_per_unit')->label('HPP')->money('IDR', locale: 'id', decimalPlaces: 0)->alignEnd(),
+                TextColumn::make('harga_jual_per_unit')->label('Harga jual')->money('IDR', locale: 'id', decimalPlaces: 0)->alignEnd(),
+                TextColumn::make('total_penjualan')->label('Total')->money('IDR', locale: 'id', decimalPlaces: 0)->alignEnd()->sortable(),
+                TextColumn::make('total_laba')->label('Laba')->money('IDR', locale: 'id', decimalPlaces: 0)->alignEnd()->sortable(),
             ])
             ->filters([
                 SelectFilter::make('jenis_stola_id')->label('Jenis stola')->relationship('jenisStola', 'nama'),

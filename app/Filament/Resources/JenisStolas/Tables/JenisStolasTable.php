@@ -21,7 +21,7 @@ class JenisStolasTable
                 TextColumn::make('waktu')->label('Waktu kerja')->state(fn ($record) => $record->prosesStola->sum('menit').' menit')->alignEnd(),
                 TextColumn::make('hpp')->label('HPP per stola')->alignEnd()
                     ->state(fn ($record) => app(HppCalculator::class)->hitungHpp($record)['hpp'])
-                    ->money('IDR', locale: 'id'),
+                    ->money('IDR', locale: 'id', decimalPlaces: 0),
                 IconColumn::make('aktif')->boolean(),
             ])
             ->recordActions([EditAction::make()]);

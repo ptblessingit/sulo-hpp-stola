@@ -14,9 +14,9 @@ class MesinsTable
         return $table
             ->columns([
                 TextColumn::make('nama')->searchable(),
-                TextColumn::make('harga_beli')->money('IDR', locale: 'id')->alignEnd(),
+                TextColumn::make('harga_beli')->money('IDR', locale: 'id', decimalPlaces: 0)->alignEnd(),
                 TextColumn::make('umur_ekonomis_bulan')->label('Umur')->suffix(' bln')->alignEnd(),
-                TextColumn::make('penyusutan_per_bulan')->label('Penyusutan/bulan')->money('IDR', locale: 'id')->alignEnd(),
+                TextColumn::make('penyusutan_per_bulan')->label('Penyusutan/bulan')->money('IDR', locale: 'id', decimalPlaces: 0)->alignEnd(),
                 IconColumn::make('aktif')->boolean(),
             ])
             ->recordActions([EditAction::make()]);
