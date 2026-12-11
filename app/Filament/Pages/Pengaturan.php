@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Models\Pengaturan as PengaturanModel;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use UnitEnum;
+
+class Pengaturan extends Page
+{
+    protected string $view = 'filament.pages.pengaturan';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAdjustmentsHorizontal;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Master data';
+
+    protected static ?int $navigationSort = 9;
+
+    protected static ?string $title = 'Pengaturan';
+
+    public ?array $data = [];
+
+    public function mount(): void
+    {
+        $this->form->fill(PengaturanModel::aktif()->toArray());
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema->statePath('data')->columns(2)->components([
+            TextInput::make('nama_perusahaan')->required(),
+            FileUpload::make('logo')->image()->disk('public')->directory('logo'),
+            Radio::make('metode_alokasi_overhead')->label('Metode alokasi overhead')->live()->required()->options([
+                'per_unit' => 'Per unit: overhead bulanan ÷ kapasitas produksi',
+                'per_menit' => 'Per menit produksi: lebih adil bila tingkat kerumitan stola berbeda jauh',
+            ])->columnSpanFull(),
+            TextInput::make('kapasitas_produksi_per_bulan')->label('Kapasitas produksi per bulan')->integer()->minValue(1)->suffix('stola')->required(),
+            TextInput::make('total_menit_produksi_per_bulan')->label('Total menit kerja produksi per bulan')->integer()->minValue(1)->suffix('menit')
+                ->helperText('Contoh: 5 penjahit × 8 jam × 60 menit × 25 hari = 60.000 menit.')
+                ->visible(fn (Get $get) => $get('metode_alokasi_overhead') === 'per_menit'),
+            TextInput::make('ppn_persen')->label('PPN')->numeric()->minValue(0)->maxValue(100)->suffix('%')->helperText('Isi 0 bila harga tidak termasuk PPN.'),
+        ]);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [Action::make('simpan')->label('Simpan')->action(function () {
+            $data = $this->form->getState();
+            PengaturanModel::aktif()->update($data);
+            Notification::make()->title('Pengaturan disimpan')->success()->send();
+        })];
+    }
+}
